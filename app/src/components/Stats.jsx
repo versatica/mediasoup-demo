@@ -2,9 +2,11 @@ import React from 'react';
 import { connect } from 'react-redux';
 import PropTypes from 'prop-types';
 import classnames from 'classnames';
+import clipboardCopy from 'clipboard-copy';
 import { Appear } from './transitions';
 import { withRoomContext } from '../RoomContext';
 import * as stateActions from '../redux/stateActions';
+import * as requestActions from '../redux/requestActions';
 
 class Stats extends React.Component {
 	constructor(props) {
@@ -411,6 +413,7 @@ class Stats extends React.Component {
 	}
 
 	_printStats(title, stats) {
+		const { onStatsCopy } = this.props;
 		const anchor = title.replace(/[ ]+/g, '-');
 
 		if (typeof stats.values === 'function') stats = Array.from(stats.values());
@@ -418,10 +421,38 @@ class Stats extends React.Component {
 		return (
 			<Appear duration={150}>
 				<div className="items">
-					<h2 id={anchor}>{title}</h2>
+					<h2 id={anchor}>
+						{title}
+						<span
+							className="copy-icon"
+							title="Copy stats as JSON to the clipboard"
+							onClick={() =>
+								clipboardCopy(JSON.stringify(stats, null, 2)).then(() =>
+									onStatsCopy(title)
+								)
+							}
+						>
+							{'\u{1F4CB}'}
+						</span>
+					</h2>
 
 					{stats.map((item, idx) => (
 						<div className="item" key={idx}>
+							<h3>
+								{item.type}
+								<span
+									className="copy-icon"
+									title="Copy stat as JSON to the clipboard"
+									onClick={() =>
+										clipboardCopy(JSON.stringify(item, null, 2)).then(() =>
+											onStatsCopy(`${title} '${item.type}'`)
+										)
+									}
+								>
+									{'\u{1F4CB}'}
+								</span>
+							</h3>
+
 							{Object.keys(item).map(key => (
 								<div className="line" key={key}>
 									<p className="key">{key}</p>
@@ -456,6 +487,7 @@ Stats.propTypes = {
 	chatDataConsumerId: PropTypes.string,
 	botDataConsumerId: PropTypes.string,
 	onClose: PropTypes.func.isRequired,
+	onStatsCopy: PropTypes.func.isRequired,
 };
 
 const mapStateToProps = state => {
@@ -513,6 +545,13 @@ const mapStateToProps = state => {
 const mapDispatchToProps = dispatch => {
 	return {
 		onClose: () => dispatch(stateActions.setRoomStatsPeerId(null)),
+		onStatsCopy: title => {
+			dispatch(
+				requestActions.notify({
+					text: `Copied ${title} to the clipboard`,
+				})
+			);
+		},
 	};
 };
 

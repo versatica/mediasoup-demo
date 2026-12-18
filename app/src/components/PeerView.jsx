@@ -150,7 +150,7 @@ export default class PeerView extends React.Component {
 											{'id: '}
 											<span
 												className="copiable"
-												data-tip="Copy video producer id to clipboard"
+												data-tip="Copy audio consumer id to clipboard"
 												onClick={() => clipboardCopy(`"${audioConsumerId}"`)}
 											>
 												{audioConsumerId}
@@ -188,7 +188,7 @@ export default class PeerView extends React.Component {
 											{'id: '}
 											<span
 												className="copiable"
-												data-tip="Copy audio consumer id to clipboard"
+												data-tip="Copy video producer id to clipboard"
 												onClick={() => clipboardCopy(`"${videoProducerId}"`)}
 											>
 												{videoProducerId}
