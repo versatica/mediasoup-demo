@@ -180,27 +180,37 @@ type RequestFromPeer =
 	| {
 			name: 'getTransportStats';
 			data: { transportId: string };
-			responseData: { stats: mediasoupTypes.WebRtcTransportStat[] };
+			responseData: {
+				stats: Awaited<ReturnType<mediasoupTypes.WebRtcTransport['getStats']>>;
+			};
 	  }
 	| {
 			name: 'getProducerStats';
 			data: { producerId: string };
-			responseData: { stats: mediasoupTypes.ProducerStat[] };
+			responseData: {
+				stats: Awaited<ReturnType<mediasoupTypes.Producer['getStats']>>;
+			};
 	  }
 	| {
 			name: 'getConsumerStats';
 			data: { consumerId: string };
-			responseData: { stats: mediasoupTypes.ConsumerStat[] };
+			responseData: {
+				stats: Awaited<ReturnType<mediasoupTypes.Consumer['getStats']>>;
+			};
 	  }
 	| {
 			name: 'getDataProducerStats';
 			data: { dataProducerId: string };
-			responseData: { stats: mediasoupTypes.DataProducerStat[] };
+			responseData: {
+				stats: Awaited<ReturnType<mediasoupTypes.DataProducer['getStats']>>;
+			};
 	  }
 	| {
 			name: 'getDataConsumerStats';
 			data: { dataConsumerId: string };
-			responseData: { stats: mediasoupTypes.DataConsumerStat[] };
+			responseData: {
+				stats: Awaited<ReturnType<mediasoupTypes.DataConsumer['getStats']>>;
+			};
 	  }
 	| {
 			name: 'applyNetworkThrottle';
