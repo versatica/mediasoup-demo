@@ -8,6 +8,44 @@ import { withRoomContext } from '../RoomContext';
 import * as stateActions from '../redux/stateActions';
 import * as requestActions from '../redux/requestActions';
 
+// Types of the local stats that belong to a single RTP stream. They are shown
+// in the producer and consumer blocks and left out of the transport blocks.
+const RTP_STREAM_LOCAL_STATS_TYPES = new Set([
+	'outbound-rtp',
+	'inbound-rtp',
+	'remote-inbound-rtp',
+	'remote-outbound-rtp',
+	'media-source',
+	'media-playout',
+	'codec',
+]);
+
+/**
+ * Keep only the local stats that belong to a single RTP stream.
+ */
+function filterRtpStreamLocalStats(stats) {
+	if (!stats) {
+		return null;
+	}
+
+	return Array.from(stats.values()).filter(item =>
+		RTP_STREAM_LOCAL_STATS_TYPES.has(item.type)
+	);
+}
+
+/**
+ * Drop the local stats that belong to a single RTP stream.
+ */
+function filterTransportLocalStats(stats) {
+	if (!stats) {
+		return null;
+	}
+
+	return Array.from(stats.values()).filter(
+		item => !RTP_STREAM_LOCAL_STATS_TYPES.has(item.type)
+	);
+}
+
 class Stats extends React.Component {
 	constructor(props) {
 		super(props);
@@ -306,33 +344,33 @@ class Stats extends React.Component {
 				.getSendTransportRemoteStats()
 				.catch(() => {});
 
-			sendTransportLocalStats = await roomClient
-				.getSendTransportLocalStats()
-				.catch(() => {});
+			sendTransportLocalStats = filterTransportLocalStats(
+				await roomClient.getSendTransportLocalStats().catch(() => {})
+			);
 
 			recvTransportRemoteStats = await roomClient
 				.getRecvTransportRemoteStats()
 				.catch(() => {});
 
-			recvTransportLocalStats = await roomClient
-				.getRecvTransportLocalStats()
-				.catch(() => {});
+			recvTransportLocalStats = filterTransportLocalStats(
+				await roomClient.getRecvTransportLocalStats().catch(() => {})
+			);
 
 			audioProducerRemoteStats = await roomClient
 				.getAudioRemoteStats()
 				.catch(() => {});
 
-			audioProducerLocalStats = await roomClient
-				.getAudioLocalStats()
-				.catch(() => {});
+			audioProducerLocalStats = filterRtpStreamLocalStats(
+				await roomClient.getAudioLocalStats().catch(() => {})
+			);
 
 			videoProducerRemoteStats = await roomClient
 				.getVideoRemoteStats()
 				.catch(() => {});
 
-			videoProducerLocalStats = await roomClient
-				.getVideoLocalStats()
-				.catch(() => {});
+			videoProducerLocalStats = filterRtpStreamLocalStats(
+				await roomClient.getVideoLocalStats().catch(() => {})
+			);
 
 			chatDataProducerRemoteStats = await roomClient
 				.getChatDataProducerRemoteStats()
@@ -350,17 +388,17 @@ class Stats extends React.Component {
 				.getConsumerRemoteStats(audioConsumerId)
 				.catch(() => {});
 
-			audioConsumerLocalStats = await roomClient
-				.getConsumerLocalStats(audioConsumerId)
-				.catch(() => {});
+			audioConsumerLocalStats = filterRtpStreamLocalStats(
+				await roomClient.getConsumerLocalStats(audioConsumerId).catch(() => {})
+			);
 
 			videoConsumerRemoteStats = await roomClient
 				.getConsumerRemoteStats(videoConsumerId)
 				.catch(() => {});
 
-			videoConsumerLocalStats = await roomClient
-				.getConsumerLocalStats(videoConsumerId)
-				.catch(() => {});
+			videoConsumerLocalStats = filterRtpStreamLocalStats(
+				await roomClient.getConsumerLocalStats(videoConsumerId).catch(() => {})
+			);
 
 			chatDataConsumerRemoteStats = await roomClient
 				.getDataConsumerRemoteStats(chatDataConsumerId)
