@@ -526,7 +526,6 @@ export class ApiServer extends EnhancedEventEmitter<ApiServerEvents> {
 						logErrorStack = true;
 					}
 
-					res.statusMessage = error.message;
 					res
 						.status(status)
 						.set('Content-Type', 'text/plain; charset=utf-8')

@@ -11,6 +11,8 @@ import { ForbiddenError, RoomNotFound, RoomBlocked } from './errors';
 import * as utils from './utils';
 import type { RoomId } from './types';
 
+const MAX_CONSUMER_REPLICAS = 10;
+
 const logger = new Logger('WsServer');
 
 export type WsServerCreateOptions = {
@@ -32,7 +34,6 @@ export type WsServerEvents = {
 			roomId: RoomId;
 			consumerReplicas: number;
 			usePipeTransports: boolean;
-			disableBwe: boolean;
 			unlimitedRoomSecret?: string;
 		},
 		resolve: (room: Room) => void,
@@ -99,17 +100,36 @@ export class WsServer extends EnhancedEventEmitter<WsServerEvents> {
 
 			const scheme = info.socket instanceof tls.TLSSocket ? 'wss' : 'ws';
 			const fullUrl = `${scheme}://${info.request.headers.host}${info.request.url}`;
-			const params = new URL(fullUrl).searchParams;
+
+			let params: URLSearchParams;
+
+			try {
+				params = new URL(fullUrl).searchParams;
+			} catch {
+				reject(400, 'Invalid URL or Host header in the request');
+
+				return;
+			}
+
 			const roomId = params.get('roomId');
 			const peerId = params.get('peerId');
 			const consumerReplicas = Number(params.get('consumerReplicas') ?? 0);
 			const usePipeTransports = params.get('usePipeTransports') === 'true';
-			const disableBwe = params.get('disableBwe') === 'true';
 			const unlimitedRoomSecret =
 				params.get('unlimitedRoomSecret') ?? undefined;
 
 			if (!roomId || !peerId) {
 				reject(400, 'Missing roomId and/or peerId');
+
+				return;
+			}
+
+			if (
+				!Number.isInteger(consumerReplicas) ||
+				consumerReplicas < 0 ||
+				consumerReplicas > MAX_CONSUMER_REPLICAS
+			) {
+				reject(400, 'Invalid consumerReplicas');
 
 				return;
 			}
@@ -131,7 +151,6 @@ export class WsServer extends EnhancedEventEmitter<WsServerEvents> {
 							roomId,
 							consumerReplicas,
 							usePipeTransports,
-							disableBwe,
 							unlimitedRoomSecret,
 						},
 						resolve,
