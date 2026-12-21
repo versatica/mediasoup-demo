@@ -42,7 +42,7 @@
 		"debug": "^4.4.3",
 		"mediasoup-client": "^3.26.0",
 		"supports-color": "^11.0.0",
-		"undici": "^8.13.1"
+		"undici": "^8.14.1"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
