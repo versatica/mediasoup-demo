@@ -755,7 +755,7 @@ export class Room extends EnhancedEventEmitter<RoomEvents> {
 		broadcasterPeer.on(
 			'create-plain-transport',
 			// eslint-disable-next-line @typescript-eslint/no-misused-promises
-			async ({ direction, comedia, rtcpMux, disableBwe }, resolve, reject) => {
+			async ({ direction, comedia, rtcpMux }, resolve, reject) => {
 				try {
 					let mediasoupRouter: mediasoupTypes.Router;
 
@@ -777,12 +777,18 @@ export class Room extends EnhancedEventEmitter<RoomEvents> {
 						}
 					}
 
+					const { listenInfo, ...plainTransportOptions } = clone(
+						this.#config.mediasoup.plainTransportOptions
+					);
+
 					const transport =
 						await mediasoupRouter.createPlainTransport<PlainTransportAppData>({
-							...clone(this.#config.mediasoup.plainTransportOptions),
-							enableBwe: !disableBwe,
+							...plainTransportOptions,
+							listenInfo,
+							// RTCP uses its own port only if the broadcaster doesn't support
+							// RTCP-mux.
+							rtcpListenInfo: rtcpMux === false ? listenInfo : undefined,
 							comedia,
-							rtcpMux,
 							appData: { direction },
 						});
 
